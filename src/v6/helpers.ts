@@ -1,10 +1,19 @@
 import { sprintf } from 'sprintf-js';
 
+export function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * @returns {String} the string with all zeroes contained in a <span>
  */
 export function spanAllZeroes(s: string): string {
-  return s.replace(/(0+)/g, '<span class="zero">$1</span>');
+  return escapeHtml(s).replace(/(0+)/g, '<span class="zero">$1</span>');
 }
 
 /**
@@ -18,7 +27,7 @@ export function spanAll(s: string, offset: number = 0): string {
       (n, i) =>
         sprintf(
           '<span class="digit value-%s position-%d">%s</span>',
-          n,
+          escapeHtml(n),
           i + offset,
           spanAllZeroes(n)
         ) // XXX Use #base-2 .value-0 instead?
@@ -27,7 +36,7 @@ export function spanAll(s: string, offset: number = 0): string {
 }
 
 function spanLeadingZeroesSimple(group: string): string {
-  return group.replace(/^(0+)/, '<span class="zero">$1</span>');
+  return escapeHtml(group).replace(/^(0+)/, '<span class="zero">$1</span>');
 }
 
 /**

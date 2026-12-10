@@ -80,6 +80,29 @@ describe('v6', () => {
       topic.isMulticast().should.equal(false);
       topic.isLinkLocal().should.equal(true);
     });
+
+    // RFC 4291 §2.4 assigns the whole of fe80::/10 to link-local unicast, not
+    // only the fe80::/64 that stateless autoconfiguration happens to land in.
+    it('covers all of fe80::/10, not only fe80::/64', () => {
+      notationsToAddresseses([
+        'fe81::1',
+        'fe8f::1',
+        'fe90::1',
+        'fea0::1',
+        'febf::1',
+        'febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
+        'fe80:0:0:1::1',
+        'fe80::1:0:0:0:1',
+      ]).forEach((topic) => {
+        should.equal(topic.isLinkLocal(), true, topic.address);
+      });
+    });
+
+    it('rejects the neighbors of fe80::/10', () => {
+      notationsToAddresseses(['fe7f::1', 'fec0::1', 'fc00::1', 'ff02::1']).forEach((topic) => {
+        should.equal(topic.isLinkLocal(), false, topic.address);
+      });
+    });
   });
 
   describe('A correct address', () => {

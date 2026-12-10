@@ -987,21 +987,15 @@ export class Address6 {
   }
 
   /**
-   * Returns true if the address is a link local address, false otherwise
+   * Returns true if the address is a link-local unicast address in `fe80::/10`
+   * ([RFC 4291 §2.4](https://datatracker.ietf.org/doc/html/rfc4291#section-2.4)),
+   * false otherwise.
    * @memberof Address6
    * @instance
    * @returns {boolean}
    */
   isLinkLocal(): boolean {
-    // Zeroes are required, i.e. we can't check isInSubnet with 'fe80::/10'
-    if (
-      this.getBitsBase2(0, 64) ===
-      '1111111010000000000000000000000000000000000000000000000000000000'
-    ) {
-      return true;
-    }
-
-    return false;
+    return this.isInSubnet(new Address6('fe80::/10'));
   }
 
   /**

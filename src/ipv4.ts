@@ -326,7 +326,9 @@ export class Address4 {
   }
 
   /**
-   * Returns true if the given address is in the subnet of the current address
+   * Returns true if the given address is in the subnet of the current address.
+   * An `Address6` is never in the subnet of an `Address4`; convert with
+   * `to4()` or `Address6.fromAddress4()` to compare across families.
    * @memberof Address4
    * @instance
    * @returns {boolean}

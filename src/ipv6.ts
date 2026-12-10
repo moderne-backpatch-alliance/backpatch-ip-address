@@ -959,7 +959,9 @@ export class Address6 {
 
   // #region Attributes
   /**
-   * Returns true if the given address is in the subnet of the current address
+   * Returns true if the given address is in the subnet of the current address.
+   * An `Address4` is never in the subnet of an `Address6`; convert with
+   * `Address6.fromAddress4()` or `to4()` to compare across families.
    * @memberof Address6
    * @instance
    * @returns {boolean}

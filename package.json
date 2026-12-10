@@ -7,7 +7,7 @@
     "browser",
     "validation"
   ],
-  "version": "9.0.6-backpatch-00002",
+  "version": "9.0.6-backpatch-00003",
   "author": "Beau Gunderson <beau@beaugunderson.com> (https://beaugunderson.com/)",
   "license": "MIT",
   "main": "dist/ip-address.js",

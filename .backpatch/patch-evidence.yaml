@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 9.0.6-backpatch-00001
+release: 9.0.6-backpatch-00002
 baseline: v9.0.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-101911
@@ -11,11 +11,19 @@ fixes:
     artifacts:
       - ip-address
     note: "Backported from ip-address 10.7.1 (upstream commit 469ead1). The Address4 and Address6 constructors, and so isValid, now reject input longer than a well-formed address (15 characters for IPv4, 45 for IPv6, not counting the subnet suffix or IPv6 zone) with an AddressError before parsing it. Before, a long string of invalid characters made the parser build an error diagnostic many times the input's size, costing time and memory in proportion and, for very large input, throwing a RangeError or aborting the Node.js process. Well-formed addresses are unaffected."
+  - cve: CVE-2026-101912
+    upstream_fix_url: https://github.com/beaugunderson/ip-address/commit/1343629d57fea413644a5c9d41ff1e59619f3f28
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-101912
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-ip-address/commit/6b50d8e9f32b
+    basis: adapted
+    artifacts:
+      - ip-address
+    note: "Backported from ip-address 10.7.1 (upstream commit 1343629), adapted to 9.0.5. isInSubnet now returns false when the address and the network are of different families (an IPv4 address against an IPv6 network or the reverse). Before, it compared the leading bits of each family's binary form, so an IPv6 address whose leading bits matched an IPv4 network (or the reverse) was reported as inside it, letting an allowlist check admit an address outside its range. Callers that compare across families convert first with Address6.fromAddress4() or to4(). 9.0.5 has no isHostInSubnet, so the check sits in isInSubnet."
 tests:
-  commit: 9815b2dac44bb02699457ab91148f028fedfa641
+  commit: 6b50d8e9f32bd749c182c6c79c2ab5c548eb481d
   command: npm run build and npm pack --ignore-scripts at the commit, then mocha with the tag's .mocharc.yml in the tested tree with the packed files laid over, each command's exit status recorded into the JUnit report
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: ip-address-9.0.6-backpatch-00001-tests.zip
-  report_sha256: 9686baf752d7e2848b4a98f58a55fcb961aefb46146d65ba70b356b7c5da37e0
+  report: ip-address-9.0.6-backpatch-00002-tests.zip
+  report_sha256: d710a17ff57b657677440c166d848c1b09b2bfd32fbd148dcff33b2db74b6f7e
   result: pass
-  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v4-test.ts test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 2 tests, 0 passed, 2 failed, 0 skipped; with them: 2 tests, 2 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 39 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, package.json, src/ipv4.ts, src/ipv6.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 32 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."

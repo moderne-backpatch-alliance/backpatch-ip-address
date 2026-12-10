@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 9.0.6-backpatch-00002
+release: 9.0.6-backpatch-00003
 baseline: v9.0.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-101911
@@ -19,11 +19,19 @@ fixes:
     artifacts:
       - ip-address
     note: "Backported from ip-address 10.7.1 (upstream commit 1343629), adapted to 9.0.5. isInSubnet now returns false when the address and the network are of different families (an IPv4 address against an IPv6 network or the reverse). Before, it compared the leading bits of each family's binary form, so an IPv6 address whose leading bits matched an IPv4 network (or the reverse) was reported as inside it, letting an allowlist check admit an address outside its range. Callers that compare across families convert first with Address6.fromAddress4() or to4(). 9.0.5 has no isHostInSubnet, so the check sits in isInSubnet."
+  - cve: CVE-2026-101913
+    upstream_fix_url: https://github.com/beaugunderson/ip-address/commit/d03e960c7cc3179ef25c8a44b4f94dd499625546
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-101913
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-ip-address/commit/f6ff9b44ff65
+    basis: adapted
+    artifacts:
+      - ip-address
+    note: "Backported from ip-address 10.5.1 (upstream commit d03e960), adapted to 9.0.5. isLinkLocal now returns true for every address in fe80::/10, the link-local unicast range of RFC 4291 section 2.4. Before, it compared the first 64 bits against fe80:0:0:0 and so recognized only fe80::/64, reporting other link-local addresses (fe81::1, febf::1, fe80:0:0:1::1 and the rest of the range) as not link-local while getType already called them link-local; a check that rejects link-local destinations with isLinkLocal let them through. Upstream's added Teredo entry in getType's table is not part of this backport."
 tests:
-  commit: 6b50d8e9f32bd749c182c6c79c2ab5c548eb481d
+  commit: f6ff9b44ff650928a41a054e5c74b07a7d1ed610
   command: npm run build and npm pack --ignore-scripts at the commit, then mocha with the tag's .mocharc.yml in the tested tree with the packed files laid over, each command's exit status recorded into the JUnit report
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: ip-address-9.0.6-backpatch-00002-tests.zip
-  report_sha256: d710a17ff57b657677440c166d848c1b09b2bfd32fbd148dcff33b2db74b6f7e
+  report: ip-address-9.0.6-backpatch-00003-tests.zip
+  report_sha256: de8d9e26bb74d8528bdcdd48ca498362d1bc703655b0d92698c64d56237a73ba
   result: pass
   note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 32 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."

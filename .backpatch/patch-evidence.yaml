@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 9.0.6-backpatch-00003
+release: 9.0.6-backpatch-00004
 baseline: v9.0.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-101911
@@ -27,11 +27,19 @@ fixes:
     artifacts:
       - ip-address
     note: "Backported from ip-address 10.5.1 (upstream commit d03e960), adapted to 9.0.5. isLinkLocal now returns true for every address in fe80::/10, the link-local unicast range of RFC 4291 section 2.4. Before, it compared the first 64 bits against fe80:0:0:0 and so recognized only fe80::/64, reporting other link-local addresses (fe81::1, febf::1, fe80:0:0:1::1 and the rest of the range) as not link-local while getType already called them link-local; a check that rejects link-local destinations with isLinkLocal let them through. Upstream's added Teredo entry in getType's table is not part of this backport."
+  - cve: CVE-2026-111997
+    upstream_fix_url: https://github.com/beaugunderson/ip-address/commit/ec80fcd5d7b97defecfd39717d782a9f9f8b89dd
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-111997
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-ip-address/commit/071f8699ad57
+    basis: backport
+    artifacts:
+      - ip-address
+    note: "Backported from ip-address 10.7.4 (upstream commit ec80fcd). The Address6 constructor now finds an IPv6 zone by the index of the first % and takes everything after it as the zone when that remainder holds no line terminator. Before, it matched the zone with a regular expression that, on input holding many % characters followed by a line terminator, retried from every % and took time proportional to the square of the input's length, so Address6.isValid() on a few hundred kilobytes of such input blocked the event loop for seconds. Every address that parsed before still parses with the same zone. RE_ZONE_STRING stays exported, marked deprecated."
 tests:
-  commit: f6ff9b44ff650928a41a054e5c74b07a7d1ed610
+  commit: 071f8699ad570c0abcfc3d44bacb359abe37dea6
   command: npm run build and npm pack --ignore-scripts at the commit, then mocha with the tag's .mocharc.yml in the tested tree with the packed files laid over, each command's exit status recorded into the JUnit report
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: ip-address-9.0.6-backpatch-00003-tests.zip
-  report_sha256: de8d9e26bb74d8528bdcdd48ca498362d1bc703655b0d92698c64d56237a73ba
+  report: ip-address-9.0.6-backpatch-00004-tests.zip
+  report_sha256: 8857c93b5cab80a6d278e011c80b1e6815cdaf1ddb7fdd8f9b94a1b1b41e1ca6
   result: pass
-  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 32 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 27 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, dist/v6/constants.d.ts, dist/v6/constants.d.ts.map, dist/v6/constants.js, dist/v6/constants.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts, src/v6/constants.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."

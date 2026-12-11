@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 9.0.6-backpatch-00005
+release: 9.0.6-backpatch-00006
 baseline: v9.0.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-101911
@@ -43,11 +43,19 @@ fixes:
     artifacts:
       - ip-address
     note: "Backported from ip-address 10.1.1 (upstream commit d98f88c), adapted to 9.0.5. The HTML that Address6 and the v6 helpers generate now escapes the text it embeds: group() no longer carries an address's zone into its output, link() escapes its className and prefix options and the address it links, spanAll(), spanAllZeroes() and simpleGroup() escape the characters they wrap, and the leading-zero error for an embedded IPv4 address escapes the IPv6 groups before it. Before, markup in a zone, in link() options or in a rejected address passed through into the generated HTML unescaped, so a page that rendered that output could run script from untrusted input. Plain addresses produce the same HTML as before."
+  - cve: CVE-2026-69192
+    upstream_fix_url: https://github.com/beaugunderson/ip-address/commit/56368cb3d66c73ba0ee9b6b834fd31b22c2fd71e
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-69192
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-ip-address/commit/c79bdc368bc0
+    basis: adapted
+    artifacts:
+      - ip-address
+    note: "Backported from ip-address 10.3.1 (upstream commit 56368cb). Address4, and so isValid, now rejects an IPv4 address with an octet written with a leading zero, with an AddressError that names the notation; a bare zero octet is still accepted. Before, such an octet was read as decimal while browsers' URL parsers, inet_aton and getaddrinfo read it as octal, so the library and the network stack disagreed about which host a string named, and a check built on isPrivate or isInSubnet could classify a private destination as public or the reverse. Address6 also now rejects an address with more than one subnet suffix, which it used to accept and parse into a NaN group. This changes behavior: zero-padded addresses that 9.0.5 accepted are now invalid, so callers must strip the padding first."
 tests:
-  commit: 26b4a885f4b6ae95cbf91c8ae50554a9372e987d
+  commit: c79bdc368bc0b232476507b671ebfee283a77f08
   command: npm run build and npm pack --ignore-scripts at the commit, then mocha with the tag's .mocharc.yml in the tested tree with the packed files laid over, each command's exit status recorded into the JUnit report
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: ip-address-9.0.6-backpatch-00005-tests.zip
-  report_sha256: 4d07dd0e0911b401885407659ea9c3d7bf26545e74c1b09b5620813f1c35a404
+  report: ip-address-9.0.6-backpatch-00006-tests.zip
+  report_sha256: 74ca68068c98a3c9cd5a2a1c6203a272d7e34445c8e5958591753efe684f741f
   result: pass
-  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 22 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, dist/v6/constants.d.ts, dist/v6/constants.d.ts.map, dist/v6/constants.js, dist/v6/constants.js.map, dist/v6/helpers.d.ts, dist/v6/helpers.d.ts.map, dist/v6/helpers.js, dist/v6/helpers.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts, src/v6/constants.ts, src/v6/helpers.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's mocha suite (.mocharc.yml: test/**/*.ts through ts-node) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/functionality-v4-test.ts test/functionality-v6-test.ts), with this release's production lines reverted at the tested commit: 2 tests, 0 passed, 2 failed, 0 skipped; with them: 2 tests, 2 passed, 0 failed, 0 skipped. Built with npm run build (what prepack runs: tsc into dist/, typescript 5.2.2 as the tag's lockfile pins), then npm pack --ignore-scripts in a directory named ip-address, 18 of npmjs's 48 files for 9.0.5 are identical; the rest are dist/common.d.ts, dist/common.d.ts.map, dist/common.js, dist/common.js.map, dist/ipv4.d.ts, dist/ipv4.d.ts.map, dist/ipv4.js, dist/ipv4.js.map, dist/ipv6.d.ts, dist/ipv6.d.ts.map, dist/ipv6.js, dist/ipv6.js.map, dist/v4/constants.d.ts.map, dist/v4/constants.js, dist/v4/constants.js.map, dist/v6/constants.d.ts, dist/v6/constants.d.ts.map, dist/v6/constants.js, dist/v6/constants.js.map, dist/v6/helpers.d.ts, dist/v6/helpers.d.ts.map, dist/v6/helpers.js, dist/v6/helpers.js.map, package.json, src/common.ts, src/ipv4.ts, src/ipv6.ts, src/v4/constants.ts, src/v6/constants.ts, src/v6/helpers.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
